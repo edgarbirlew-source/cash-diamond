@@ -17,3 +17,9 @@ Cash Diamond Baseball: cartoon baseball game by BIRCO, Inc. Installable PWA (sin
 - No secrets in git; env var NAMES only. Drive work goes through the BIRCO shared drive only.
 - New coding task = new branch from latest remote default branch; keep diffs to the job; never force-push.
 - Heads merge and deploy their own PRs in order and keep a rollback (Edgar, 2026-11-26).
+
+## Deployment & Railway
+- Host: NOT Railway. Static PWA; `vercel.json` sets cache headers and `.nojekyll` exists for GitHub Pages. Which host serves production is not defined in the repo; confirm before assuming.
+- Ship: `python3 _src/build.py <file.html> <version>`, copy `dist/` into the repo, commit, push. No `railway.json`, Dockerfile or Procfile.
+- Env var names: none.
+- AI agents: after pushing, check deploy status via the host's CLI/API or GitHub commit checks; never invent deployment settings not listed here.
