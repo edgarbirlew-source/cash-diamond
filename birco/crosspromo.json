@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-15",
+  "updated": "2026-12-03",
   "note": "ONE list for every BIRCO game. Edit here, push to gh-pages: every game picks it up on next launch. A tile shows only where live is true for that store. kidsSafe tiles are the only ones kids games show.",
   "apps": [
     {
@@ -11,7 +11,7 @@
       "play": "https://play.google.com/store/apps/details?id=com.birco.cashdiamond",
       "appstore": "https://apps.apple.com/app/id6828503020",
       "web": "https://edgarbirlew-source.github.io/cash-diamond/",
-      "live": { "play": true, "appstore": false },
+      "live": { "play": true, "appstore": true },
       "age": "Everyone / 4+",
       "kidsSafe": true
     },
