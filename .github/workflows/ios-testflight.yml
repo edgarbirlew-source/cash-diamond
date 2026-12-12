@@ -33,6 +33,12 @@ jobs:
           xcodebuild -version
       - run: npm ci
       - run: npm run build && npx cap sync ios
+        env: # banner ads (BIRCO banner directive): off unless the repo variable CD_ADS is "on"; AdMob ids only from secrets
+          CD_ADS: ${{ vars.CD_ADS }}
+          ADMOB_ANDROID_APP_ID: ${{ secrets.ADMOB_ANDROID_APP_ID }}
+          ADMOB_IOS_APP_ID: ${{ secrets.ADMOB_IOS_APP_ID }}
+          ADMOB_ANDROID_BANNER: ${{ secrets.ADMOB_ANDROID_BANNER }}
+          ADMOB_IOS_BANNER: ${{ secrets.ADMOB_IOS_BANNER }}
       - name: API key
         env:
           P8: ${{ secrets.ASC_KEY_P8 }}

@@ -1,8 +1,5 @@
 {
-  "_note": "ALL AdMob IDs for Cash Diamond live here (BIRCO AdMob account pub-5250558350593664, set up 2026-11-16). To test with Google's sample ads, paste the test ids back (ca-app-pub-3940256099942544~3347511713 /5224354917 Android, ~1458002511 /1712485313 iOS), run npm run sync, rebuild. childDirected is true (owner decision 2026-11-18: Cash Diamond stays a kids game): every ad request is child-directed and under-age-of-consent, max rating G, non-personalized, and the app never shows Apple's tracking prompt.",
-  "androidAppId": "ca-app-pub-5250558350593664~5606567278",
-  "androidRewarded": "ca-app-pub-5250558350593664/5414995584",
-  "iosAppId": "ca-app-pub-5250558350593664~3832265269",
-  "iosRewarded": "ca-app-pub-5250558350593664/8893020259",
-  "childDirected": true
+  "_note": "AdMob settings for Cash Diamond (BIRCO banner directive 2026-12-12). NO ids live here: app/ads-apply.mjs reads them from the build environment (GitHub secrets ADMOB_ANDROID_APP_ID, ADMOB_IOS_APP_ID, ADMOB_ANDROID_BANNER, ADMOB_IOS_BANNER). Ads load only when the build runs with CD_ADS=on; otherwise the app carries Google's sample app id and never calls AdMob. childDirected stays true: Cash Diamond is a kids game (owner decision 2026-11-18). pastBuyersBefore = the day the banner release ships: Full Game purchases before it stay ad-free (owner decision 2026-12-12); set it to the release date when ads are switched on.",
+  "childDirected": true,
+  "pastBuyersBefore": "2026-12-12"
 }

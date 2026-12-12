@@ -7,7 +7,7 @@ Cash Diamond Baseball: cartoon baseball game by BIRCO, Inc. Installable PWA (sin
 - Hosting: Vercel (`vercel.json`: `sw.js` no-cache; everything revalidates) and GitHub Pages (`.nojekyll`).
 
 ## Rules
-- Ads are child-safe AdMob only (real BIRCO AdMob app + rewarded unit IDs); Full Game purchase removes ads.
+- Ads (BIRCO banner directive 2026-12-12): ONE child-safe AdMob bottom banner, store apps only, on the title menu and end-of-game results bar only. No video/interstitial/rewarded/app-open ads, no AdSense on web. Switch: CD_ADS=on at build; AdMob ids only from secrets ADMOB_ANDROID_APP_ID, ADMOB_IOS_APP_ID, ADMOB_ANDROID_BANNER, ADMOB_IOS_BANNER (app/ads-apply.mjs). Full Game bought before app/ads.config.json pastBuyersBefore stays ad-free; later buyers keep the banner. `node _src/test-ads.mjs` must pass before ads go on.
 - "More from BIRCO" shared module stays in every release.
 - Art direction: 90s cartoon.
 
