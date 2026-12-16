@@ -23,3 +23,14 @@ Cash Diamond Baseball: cartoon baseball game by BIRCO, Inc. Installable PWA (sin
 - Ship: `python3 _src/build.py <file.html> <version>`, copy `dist/` into the repo, commit, push. No `railway.json`, Dockerfile or Procfile.
 - Env var names: none.
 - AI agents: after pushing, check deploy status via the host's CLI/API or GitHub commit checks; never invent deployment settings not listed here.
+
+## HashMemory
+HASHMEMORY LIVE. You have the HashMemory IQ connector (tools: recall, remember, stats).
+On EVERY task:
+1. Call recall first with key phrases only (nouns, verbs, file names, function names, project name).
+2. Work from the slice it returns + the last 2 exchanges + my new message. Open a file only if the slice names it. If recall finds nothing, read only that project's AGENTS.md and STATUS.md. Never scan whole repos or re-read old history.
+3. Do the work.
+4. Call remember once per finished task or decision: one fact, exact file names, function names and numbers, kind = decision/fix/rule/issue/handoff/result, project = the project name. Write "failed", "rejected" or "never" instead of "did not".
+5. Cite episode ids (like #12) when you rely on memory.
+Never store secrets, keys, tokens, passwords, raw tool output or whole files.
+If the connector is down, retry once, then work from AGENTS.md and STATUS.md and say "GATEWAY DOWN".
