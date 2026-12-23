@@ -6,6 +6,8 @@
 - Android 1.2.0 (versionCode 4) signed Play upload bundle with real AdMob IDs.
 - Child-safe AdMob ads + privacy policy/store answers (#9, 2026-11-19); iOS CI ad-hoc signing fix (#7).
 
+- Bottom banner ad built behind the CD_ADS switch (OFF); tests pass (`node _src/test-ads.mjs`); privacy + consent drafts sent to Edgar 2026-12-12; ads stay off until he approves (app/store/ADS-BANNER-DRAFTS.md).
+
 ## Active bugs
 - None recorded in the repo.
 

@@ -1,4 +1,4 @@
-// BIRCO standard check: More from BIRCO, rewarded "double it", Full Game = no ads, never during play.
+// BIRCO standard check: More from BIRCO, Full Game "double it", never during play. Ads: see test-ads.mjs (banner directive 2026-12-12).
 // cd <work>; python3 _src/build.py _src/v21.html vX; python3 _src/build.py _src/v21.html s --store; node _src/test-monetize.mjs
 import { createRequire } from 'module';
 import { execSync } from 'child_process';
@@ -15,10 +15,9 @@ const CFG = JSON.parse(fs.readFileSync(new URL('../birco/crosspromo.json', impor
 const live = JSON.parse(JSON.stringify(CFG)); // pretend a second game and a Recon episode are live
 live.apps.push({ id: 'testgame', name: 'Test Game', pitch: 'A second BIRCO game', play: 'https://play.google.com/store/apps/details?id=com.birco.test', appstore: 'https://apps.apple.com/app/id1', live: { play: true, appstore: true }, kidsSafe: false });
 live.recon.latest = 'https://www.youtube.com/watch?v=TEST';
-const mock = (owned, adResult) => `window.__buys=0;window.__ads=0;window.CDN={native:true,platform:'android',store:'Google Play',
- price:async()=>'$3.99',buy:async()=>{window.__buys++;return true},owned:async()=>${owned},restore:async()=>${owned},
- ads:{available:true,test:true,warm:async()=>{},privacyNeeded:async()=>false,privacy:async()=>false,
-  show:async()=>{window.__ads++;await new Promise(r=>setTimeout(r,300));${adResult === 'throw' ? "throw new Error('no fill')" : 'return ' + adResult}}}};`;
+const mock = (owned) => `window.__buys=0;window.__ads=0;window.CDN={native:true,platform:'android',store:'Google Play',
+ price:async()=>'$3.99',buy:async()=>{window.__buys++;return true},owned:async()=>${owned},restore:async()=>${owned},pastBuyer:async()=>false,
+ ads:{available:true,slot:50,pastBuyersBefore:'2026-12-12',privacyNeeded:async()=>false,privacy:async()=>false,banner:async on=>{if(on)window.__ads++;return on}}};`;
 
 const b = await chromium.launch(); const errs = []; const R = {};
 async function page(port, nativeJs, opts = {}) {
@@ -40,7 +39,7 @@ async function endStage(p) {
 }
 
 // 1. store app, free player, video watched to the end
-{ const { ctx, p } = await page(8101, mock(false, true)); const r = R.store = {};
+{ const { ctx, p } = await page(8101, mock(false)); const r = R.store = {};
   r.moreBtn = await p.isVisible('#moreBtn');
   await p.screenshot({ path: `${OUT}/1-title.png` });
   await p.evaluate(() => BIRCO.promo.init({ game: 'cashdiamond', fallback: window.CD_PROMO })); await p.waitForTimeout(300); // pick up the "live" list
@@ -55,35 +54,23 @@ async function endStage(p) {
   await endStage(p);
   r.bar = await p.textContent('.cdmBar').catch(() => null);
   await p.screenshot({ path: `${OUT}/3-end-bar.png` });
-  const before = await p.evaluate(() => S.money); const stage = await p.evaluate(() => G.pcSi);
-  await p.tap('.cdmGo'); await p.waitForTimeout(150); r.waitsDuringAd = await p.evaluate(() => paused);
-  await p.waitForTimeout(3500);
-  r.gotReward = (await p.evaluate(() => S.money)) - before; r.adsShown = await p.evaluate(() => window.__ads);
-  r.advancedAfter = await p.evaluate(s => G.pcSi === s + 1 && !document.querySelector('.cdmBar'), stage);
+  r.noVideoBtn = !(await p.$('.cdmGo'));
   // never shown in online games
   r.onlineNoBar = await p.evaluate(() => { CDM.start(); G.online = true; S.money += 500; CDM.end(); return !document.querySelector('.cdmBar') });
   await ctx.close(); }
 
-// 2. store app, video closed early / no fill: no reward, game goes on
-for (const [k, res] of [['closedEarly', false], ['noFill', "'throw'"]]) {
-  const { ctx, p } = await page(8101, mock(false, res === "'throw'" ? 'throw' : res)); await endStage(p);
-  const before = await p.evaluate(() => S.money); await p.tap('.cdmGo'); await p.waitForTimeout(700);
-  const msg = await p.textContent('.cdmGo').catch(() => ''); await p.waitForTimeout(4000);
-  R[k] = { msg, reward: (await p.evaluate(() => S.money)) - before, advanced: await p.evaluate(() => G.pcSi === 1) };
-  await ctx.close(); }
-
 // 3. Full Game owner: no video, no promo pop-up, no locks
-{ const { ctx, p } = await page(8101, mock(true, true), { full: true }); const r = R.full = {};
+{ const { ctx, p } = await page(8101, mock(true), { full: true }); const r = R.full = {};
   r.fullBtnHidden = await p.evaluate(() => !document.getElementById('fullBtn') || document.getElementById('fullBtn').hidden);
   await endStage(p); r.bar = await p.textContent('.cdmBar').catch(() => null);
   await p.screenshot({ path: `${OUT}/4-full-owner-bar.png` });
   const before = await p.evaluate(() => S.money); await p.tap('.cdmGo'); await p.waitForTimeout(2200);
-  r.reward = (await p.evaluate(() => S.money)) - before; r.adsShown = await p.evaluate(() => window.__ads);
+  r.reward = (await p.evaluate(() => S.money)) - before;
   r.noFullScreenPromo = await p.evaluate(() => BIRCO.promo.onceAfterGame() === false);
   await ctx.close(); }
 
 // 4. one full-screen promo per session at most (free player)
-{ const { ctx, p } = await page(8101, mock(false, true)); await p.evaluate(() => BIRCO.promo.init({ game: 'cashdiamond' })); await p.waitForTimeout(300);
+{ const { ctx, p } = await page(8101, mock(false)); await p.evaluate(() => BIRCO.promo.init({ game: 'cashdiamond' })); await p.waitForTimeout(300);
   R.oncePerSession = await p.evaluate(() => { const a = BIRCO.promo.onceAfterGame(); BIRCO.promo.close(); const b = BIRCO.promo.onceAfterGame(); return [a, b] });
   R.kids = await p.evaluate(() => { BIRCO.promo.init({ game: 'cashdiamond', kids: true }); return BIRCO.promo.tiles().map(t => [t.name, t.url]) });
   R.iosLinks = await p.evaluate(() => { BIRCO.promo.init({ game: 'cashdiamond', kids: false, platform: 'ios' }); return BIRCO.promo.tiles().map(t => t.url) });
